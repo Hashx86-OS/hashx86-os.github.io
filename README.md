@@ -13,6 +13,11 @@ The original design, attribution, and external media links are preserved.
 The site URL and development build commands have been updated for the
 organization repositories. The original MIT license is included in `LICENSE`.
 
+## Site instructions
+
+The installation, build, and VirtualBox setup instructions in `index.html`
+follow the [OS README](https://github.com/Hashx86-OS/Hashx86-OS#readme).
+
 ## Local preview
 
 No build step or dependencies are required. From this directory, run:
@@ -28,7 +33,6 @@ external services and require an internet connection.
 
 After pushing these files, open **Settings → Pages**, select **Deploy from a
 branch**, and choose **main** with **/ (root)** as the publishing source.
-`index.html` is served from the repository root; `.nojekyll` keeps the site
-as plain static files.
+`index.html` is served from the repository root.
 
 See [GitHub's publishing-source documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).

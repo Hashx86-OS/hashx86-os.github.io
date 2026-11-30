@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Hashx86 - Custom 32-bit Operating System</title>
-    <link rel="icon" type="image/x-icon"
+    <link rel="icon" type="image/png"
         href="https://github.com/user-attachments/assets/e7a30385-11d8-454c-9654-6f251f28f610">
 
     <meta name="description"
@@ -344,6 +344,80 @@
             color: #666;
         }
 
+        .setup-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .setup-nav a {
+            border: 1px solid var(--term-cyan);
+            padding: 6px 10px;
+        }
+
+        .setup-block {
+            margin-top: 32px;
+            scroll-margin-top: 20px;
+        }
+
+        .setup-block h3,
+        .setup-block h4 {
+            color: var(--term-cyan);
+        }
+
+        #build p,
+        #build li {
+            color: #ddd;
+        }
+
+        #build li {
+            margin-bottom: 8px;
+        }
+
+        #build code {
+            color: var(--term-yellow);
+            overflow-wrap: anywhere;
+        }
+
+        #build pre code {
+            overflow-wrap: normal;
+        }
+
+        .setup-details {
+            border: 1px solid #333;
+            padding: 12px 16px;
+        }
+
+        .setup-details summary {
+            cursor: pointer;
+        }
+
+        .settings-table {
+            max-width: 100%;
+            overflow-x: auto;
+        }
+
+        .settings-table table {
+            width: 100%;
+            border-collapse: collapse;
+            color: #ddd;
+        }
+
+        .settings-table th,
+        .settings-table td {
+            border-bottom: 1px solid #333;
+            padding: 10px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .settings-table th,
+        .settings-table caption {
+            color: var(--term-cyan);
+            text-align: left;
+        }
+
         /* --- Demo Links --- */
         .demo-link {
             display: block;
@@ -463,6 +537,12 @@
             }
         }
     </style>
+    <noscript>
+        <style>
+            #boot-screen { display: none; }
+            .container { opacity: 1; }
+        </style>
+    </noscript>
 </head>
 
 <body>
@@ -589,7 +669,12 @@
 
         <section id="demos">
             <h2>> Visual_Logs</h2>
-            <p>Accessing archived video demonstrations...</p>
+            <p>Watch the full system demo or explore earlier demonstrations.</p>
+
+            <a href="https://sdmdg.github.io/projects/images/hash-x86/demo_full.mp4" class="demo-link"
+                target="_blank" rel="noopener">
+                [FULL_DEMO] Full System Demonstration
+            </a>
 
             <a href="https://sdmdg.github.io/projects/images/hash-x86/demo.mp4" class="demo-link"
                 target="_blank">
@@ -610,33 +695,142 @@
         </section>
 
         <section id="build">
-            <h2>> Execute_Build</h2>
-            <div class="terminal-window">
-                <div class="terminal-header">
-                    <div class="terminal-buttons">
-                        <span style="background:#ff5f56"></span>
-                        <span style="background:#ffbd2e"></span>
-                        <span style="background:#27c93f"></span>
-                    </div>
-                    user@linux:~/hashx86
-                </div>
-                <pre>
-<span class="comment"># 1. Clone Repository</span>
-<span class="cmd">$ git clone https://github.com/Hashx86-OS/Hashx86-OS.git</span>
-<span class="cmd">$ cd Hashx86-OS</span>
+            <h2>&gt; Install_and_Run</h2>
+            <p>Choose the installer for a ready-to-run system, or build the OS from source on Linux.</p>
+            <nav class="setup-nav" aria-label="Installation instructions">
+                <a href="#installer">[ Installer ISO ]</a>
+                <a href="#manual-build">[ Build from source ]</a>
+                <a href="#virtualbox">[ VirtualBox settings ]</a>
+            </nav>
 
-<span class="comment"># 2. Create and Format the Development Disk</span>
-<span class="cmd">$ mkdir -p build</span>
-<span class="cmd">$ make hddinit</span>
-
-<span class="comment"># 3. Build the Kernel, Apps, Drivers, and Boot ISO</span>
-<span class="cmd">$ make build</span>
-
-<span class="comment"># 4. Launch System</span>
-<span class="cmd">$ make runq</span>
-                </pre>
+            <div class="setup-block" id="installer">
+                <h3>01 / Installer ISO</h3>
+                <p>Download the installer ISO from the
+                    <a href="https://github.com/Hashx86-OS/Hashx86-OS/releases">Hashx86 releases page</a>.</p>
+                <ol>
+                    <li>Create a VirtualBox VM using <strong>Other / Unknown (32-bit)</strong> and at least
+                        <strong>1 GB RAM</strong>.</li>
+                    <li>Create a dynamically allocated VDI of at least <strong>1 GB</strong>. Attach it to an
+                        <strong>IDE controller as primary master</strong>; the installer targets ATA disks.</li>
+                    <li>Apply the <a href="#virtualbox">VirtualBox settings below</a>, then mount the downloaded
+                        installer ISO in the optical drive.</li>
+                    <li>Start the VM. The installer formats the ATA disk and installs the OS.</li>
+                    <li>Eject the installer ISO and reboot to start the installed system from disk.</li>
+                </ol>
             </div>
+
+            <div class="setup-block" id="manual-build">
+                <h3>02 / Build from source</h3>
+                <details class="setup-details">
+                    <summary>Build prerequisites</summary>
+                    <ul>
+                        <li>Build on Linux with <code>git</code> and GNU binutils (<code>ld</code>, <code>ar</code>, <code>nm</code>).</li>
+                        <li><code>gcc</code> / <code>g++</code> with 32-bit multilib support (<code>-m32</code>).</li>
+                        <li><code>nasm</code> and <code>make</code>.</li>
+                        <li>GRUB tools: <code>grub-mkrescue</code> / <code>grub-mkimage</code>
+                            from <code>grub-common</code> and <code>grub-pc-bin</code>.</li>
+                        <li><code>xorriso</code> and <code>mtools</code> for ISO generation.</li>
+                        <li><code>clang-format</code> for <code>make check-style</code>.</li>
+                        <li><code>qemu-system-i386</code> and <code>qemu-img</code> for running the OS.</li>
+                        <li>For the manual disk: <code>qemu-nbd</code> (<code>qemu-utils</code>),
+                            <code>parted</code> / <code>partprobe</code>, <code>mkfs.fat</code> (<code>dosfstools</code>),
+                            and <code>sudo</code>. The Linux host must support the <code>nbd</code> module.</li>
+                    </ul>
+                </details>
+                <div class="terminal-window">
+                    <div class="terminal-header">
+                        <div class="terminal-buttons" aria-hidden="true">
+                            <span style="background:#ff5f56"></span>
+                            <span style="background:#ffbd2e"></span>
+                            <span style="background:#27c93f"></span>
+                        </div>
+                        user@linux:~/Hashx86-OS
+                    </div>
+                    <pre><code><span class="comment"># 1. Clone the repository</span>
+<span class="cmd">git clone https://github.com/Hashx86-OS/Hashx86-OS</span>
+<span class="cmd">cd Hashx86-OS</span>
+
+<span class="comment"># 2. Create and format the 1 GB development disk</span>
+<span class="cmd">mkdir -p build</span>
+<span class="cmd">make hddinit</span>
+
+<span class="comment"># 3. Build the OS and populate the disk image</span>
+<span class="cmd">make build</span>
+
+<span class="comment"># 4. Boot in QEMU</span>
+<span class="cmd">make runq</span></code></pre>
+                </div>
+                <p>The initialization step recreates <code>build/HDD.vdi</code>; use <code>make build</code>
+                    for later rebuilds. The supplied QEMU launcher starts without an audio device;
+                    use the VirtualBox sound settings below for playback.</p>
+                <p>To run this build in VirtualBox, attach <code>build/HDD.vdi</code> as the IDE primary master
+                    and mount <code>build/kernel.iso</code> in the optical drive. Boot from the optical drive and
+                    keep the ISO attached for later boots. This manual setup does not install a bootloader on the VDI;
+                    the installer method does.</p>
+            </div>
+
+            <div class="setup-block" id="virtualbox">
+                <h3>03 / VirtualBox configuration</h3>
+                <p>Power off the VM before changing its virtual hardware. Use these settings on an x86 host:</p>
+                <div class="settings-table">
+                    <table>
+                        <caption>Virtual hardware supported by Hashx86</caption>
+                        <thead><tr><th scope="col">Settings page</th><th scope="col">Setting</th></tr></thead>
+                        <tbody>
+                            <tr><td>General</td><td>Other / Unknown (32-bit); skip unattended installation if offered.</td></tr>
+                            <tr><td>System / Motherboard</td><td>At least 1024 MB RAM; EFI/UEFI disabled (legacy BIOS).</td></tr>
+                            <tr><td>System / Processor</td><td>1 virtual CPU.</td></tr>
+                            <tr><td>Pointing device</td><td>PS/2 Mouse.</td></tr>
+                            <tr><td>Display / Screen</td><td>VBoxVGA, 32 MB video memory, 3D acceleration disabled.</td></tr>
+                            <tr><td>Storage</td><td>IDE primary-master VDI; installer ISO or development kernel ISO in the optical drive.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>Hashx86 supplies its own drivers; Guest Additions are not required. See Oracle's
+                    <a href="https://docs.oracle.com/en/virtualization/virtualbox/7.2/user/working-with-vms.html">VM settings reference</a>
+                    for the VirtualBox controls.</p>
+
+                <h4>Network / NAT + e1000</h4>
+                <ol>
+                    <li>Open <strong>Settings → Network → Adapter 1</strong> and enable the adapter.</li>
+                    <li>Set <strong>Attached to</strong> to <strong>NAT</strong>.</li>
+                    <li>Set <strong>Adapter Type</strong> to <strong>Intel PRO/1000 MT Desktop (82540EM)</strong>.
+                        Expand <strong>Advanced</strong> if the field is hidden.</li>
+                    <li>Enable <strong>Cable Connected</strong> and disable additional network adapters for this setup.</li>
+                </ol>
+                <p>Hashx86's e1000 driver supports the 82540EM. PCnet and virtio-net are not supported.
+                    NAT supplies DHCP and outbound internet through the host; App Store downloads do not need
+                    port forwarding. Default NAT normally assigns <code>10.0.2.15</code>, gateway
+                    <code>10.0.2.2</code>, and DNS <code>10.0.2.3</code>. See Oracle's
+                    <a href="https://docs.oracle.com/en/virtualization/virtualbox/7.2/user/networkingdetails.html">networking reference</a>.</p>
+                <p>Wait for a DHCP address before opening the App Store. If it was opened during network startup,
+                    press <strong>Refresh</strong> after the connection is ready. If DNS still fails, check the
+                    adapter model, cable setting, and host internet connection.</p>
+                <p>The guest CPU must expose <strong>RDRAND</strong> for networking and TLS. A boot log message of
+                    <code>[NET] disabled: hardware entropy is unavailable</code> means the host CPU and VM CPU
+                    configuration must provide RDRAND; changing DNS will not resolve it. Keep the host clock correct,
+                    because HTTPS certificate validation uses the guest RTC.</p>
+
+                <h4>Sound / ICH AC97</h4>
+                <ol>
+                    <li>Open <strong>Settings → Audio</strong> and enable audio.</li>
+                    <li>Choose <strong>Default</strong> as the <strong>Host Audio Driver</strong>, or a working host backend.</li>
+                    <li>Set <strong>Audio Controller</strong> to <strong>ICH AC97</strong> (Intel AC'97).</li>
+                    <li>Enable <strong>Audio Output</strong>. Audio Input can stay disabled; the driver provides playback.</li>
+                </ol>
+                <p>The driver targets Intel AC97 (<code>8086:2415</code>). Intel HD Audio and SoundBlaster 16
+                    are not supported. The host audio backend and guest audio controller are separate settings;
+                    see Oracle's
+                    <a href="https://docs.oracle.com/en/virtualization/virtualbox/7.2/user/working-with-vms.html">audio settings reference</a>.</p>
+                <p>After boot, look for the AC97 driver loading and <code>[AC97] Ready</code> in the log,
+                    then test a sound-producing application. If playback is silent, check Audio Output, host
+                    volume/mute controls, and the host backend. For manual builds, <code>make hdd</code> copies
+                    <code>Hashx86/drivers/ac97.sys</code> to the guest disk.</p>
+            </div>
+            <p class="setup-source">Instructions follow the
+                <a href="https://github.com/Hashx86-OS/Hashx86-OS#readme">OS README</a>.</p>
         </section>
+
 
         <footer>
             <p>
